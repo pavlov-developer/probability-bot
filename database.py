@@ -4,7 +4,13 @@ import os
 class DataBase:
     def __init__(self, db_path: str = None):
         if db_path is None:
-            db_path = "/data/bot_database.db"
+            data_dir = "/data" if os.path.isdir("/data") else "."
+            db_path = os.path.join(data_dir, "bot_database.db")
+
+        db_dir = os.path.dirname(db_path)
+        if db_dir:
+            os.makedirs(db_dir, exist_ok=True)
+        
         self.db_path = db_path
         self.db = None
 
@@ -21,18 +27,21 @@ class DataBase:
             )
         """)
         await self.db.commit()
+
         try:
-            await self.db.execute("ALTER TABLE users ADD COLUMN language TEXT DEFAULT 'ru'")
+            await self.db.execute(
+                "ALTER TABLE users ADD COLUMN language TEXT DEFAULT 'ru'"
+            )
             await self.db.commit()
-        except Exception:
+        except aiosqlite.OperationalError:
             pass
 
     async def ensure_user(self, user_id: int) -> bool:
-        cursor = await self.db.execute(
+        async with self.db.execute(
             "SELECT user_id FROM users WHERE user_id = ?",
             (user_id,)
-        )
-        exists = await cursor.fetchone()
+        ) as cursor:
+            exists = await cursor.fetchone()
 
         if not exists:
             await self.db.execute(
