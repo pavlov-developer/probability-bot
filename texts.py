@@ -24,8 +24,11 @@ TEXTS = {
         "yes_or_no_mode_on": (
             "Готово! Теперь стоит режим Да/Нет."
         ),
-        "return_to_probability_hint": (
-            "Если хотите вернуться в режим вероятности — нажмите кнопку сброса режима."
+        "probability_mode_on": (
+            "Готово! Теперь стоит режим Вероятности."
+        ),
+        "return_to_ai": (
+            "Если хотите вернуться в режим ИИ — нажмите кнопку сброса режима."
         ),
         "menu": (
             "Выбери действие:\n"
@@ -34,6 +37,7 @@ TEXTS = {
             "/set  — поменять максимальное число вероятности.\n"
             "/echo — для режима эхо.\n"
             "/yes_or_no — для режима Да/Нет.\n"
+            "/probability — режим Вероятности.\n"
             "/set_language — сменить язык (ru/en)."
         ),
         "not_number": (
@@ -73,7 +77,15 @@ TEXTS = {
         "btn_reset": "Сбросить режим",
         "btn_write": "Написать текст",
         "btn_again": "Ещё раз",
-        "default_name": "друг"
+        "default_name": "друг",
+        "error_in_message": "Произошла внутренняя ошибка! Попробуйте позже.",
+        "error_in_callback": "Ошибка! Попробуйте позже",
+        "ai_error": (
+            "Произошла ошибка при обращении к ИИ. Попробуйте позже."
+        ),
+        "ai_thinking": (
+            "Думаю..."
+        ),
     },
     "en": {
         "start": (
@@ -100,8 +112,11 @@ TEXTS = {
         "yes_or_no_mode_on": (
             "Done! The Yes/No mode is now enabled."
         ),
-        "return_to_probability_hint": (
-            "If you want to return to the probabilistic mode, press the mode reset button."
+        "probability_mode_on": (
+            "Done! The Probability mode is now enabled."
+        ),
+        "return_to_ai": (
+            "If you want to return to the ai mode, press the mode reset button."
         ),
         "menu": (
             "Choose an action:\n"
@@ -110,6 +125,7 @@ TEXTS = {
             "/set  — change the maximum number probability limit.\n"
             "/echo — for echo mode.\n"
             "/yes_or_no — for Yes/No mode.\n"
+            "/probability — Probability mode.\n"
             "/set_language — change language (ru/en)."
         ),
         "not_number": (
@@ -149,6 +165,14 @@ TEXTS = {
         "btn_reset": "Reset mode",
         "btn_write": "Write text",
         "btn_again": "Again",
-        "default_name": "friend"
+        "default_name": "friend",
+        "error_in_message": "An internal error occured! Please try again later.",
+        "error_in_callback": "Error! Please try again later.",
+        "ai_error": (
+            "An error occurred while contacting AI. Please try again later."
+        ),
+        "ai_thinking": (
+            "Thinking..."
+        )
     }
 }

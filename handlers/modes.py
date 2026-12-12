@@ -12,7 +12,12 @@ from aiogram.fsm.context import FSMContext
 from database import DataBase
 from texts import TEXTS
 from states import SetStates
-from handlers.keyboards import keyboard_for_reset, keyboard_for_non_text_messages
+from handlers.keyboards import (
+    keyboard_for_reset, 
+    keyboard_for_non_text_messages,
+    keyboard_for_again,
+    keyboard_for_probability
+)
 
 router = Router()
 logger = logging.getLogger(__name__)
@@ -55,6 +60,7 @@ async def echo(msg: Message, state: FSMContext, db: DataBase):
     language = await db.get_language(msg.from_user.id)
 
     if msg.text:
+        await db.increment_count(msg.from_user.id)
         await msg.answer(
             msg.text,
             reply_markup=keyboard_for_reset(language)
@@ -74,6 +80,7 @@ async def yes_or_no(msg: Message, state: FSMContext, db: DataBase):
     language = await db.get_language(msg.from_user.id)
 
     if msg.text:
+        await db.increment_count(msg.from_user.id)
         choice = random.choice(["positive", "negative"])
         if choice == "positive":
             await msg.answer(
@@ -87,6 +94,27 @@ async def yes_or_no(msg: Message, state: FSMContext, db: DataBase):
             )
     else:
         logger.warning(f"User {msg.from_user.id} sent non-text in Yes/No mode")
+        await msg.answer(
+            TEXTS[language]["text_only"],
+            reply_markup=keyboard_for_non_text_messages(language)
+        )
+
+
+@router.message(SetStates.waiting_for_probability)
+async def probability(msg: Message, state: FSMContext, db: DataBase):
+    await db.ensure_user(msg.from_user.id)
+
+    language = await db.get_language(msg.from_user.id)
+
+    if msg.text:
+        await db.increment_count(msg.from_user.id)
+        _, max_value = await db.get_users_stats(msg.from_user.id)
+        num = random.randint(0, max_value)
+        await msg.answer(
+            TEXTS[language]["probability"].format(num=num),
+            reply_markup=keyboard_for_probability(language)
+        )
+    else:
         await msg.answer(
             TEXTS[language]["text_only"],
             reply_markup=keyboard_for_non_text_messages(language)

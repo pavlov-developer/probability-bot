@@ -48,3 +48,11 @@ def keyboard_for_set_language():
     builder.button(text="🇬🇧", callback_data="en_language")
     builder.adjust(2)
     return builder.as_markup()
+
+
+def keyboard_for_probability(language: str):
+    builder = InlineKeyboardBuilder()
+    builder.button(text=TEXTS[language]["btn_again"], callback_data="try_again")
+    builder.button(text=TEXTS[language]["btn_reset"], callback_data="reset_mode")
+    builder.adjust(2)
+    return builder.as_markup()

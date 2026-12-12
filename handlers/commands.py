@@ -17,7 +17,8 @@ from handlers.keyboards import (
     keyboard_for_set_language,
     keyboard_for_reset,
     keyboard_for_again,
-    keyboard_for_non_text_messages
+    keyboard_for_non_text_messages,
+    keyboard_for_probability
 )
 from states import SetStates
 
@@ -109,7 +110,7 @@ async def cmd_echo(msg: Message, state: FSMContext, db: DataBase):
 
     language = await db.get_language(msg.from_user.id)
 
-    text = TEXTS[language]["echo_mode_on"] + "\n" + TEXTS[language]["return_to_probability_hint"]
+    text = TEXTS[language]["echo_mode_on"] + "\n" + TEXTS[language]["return_to_ai"]
     await msg.answer(
         text,
         reply_markup=keyboard_for_reset(language)
@@ -126,13 +127,33 @@ async def cmd_yes_or_no(msg: Message, state: FSMContext, db: DataBase):
 
     language = await db.get_language(msg.from_user.id)
 
-    text = TEXTS[language]["yes_or_no_mode_on"] + "\n" + TEXTS[language]["return_to_probability_hint"]
+    text = TEXTS[language]["yes_or_no_mode_on"] + "\n" + TEXTS[language]["return_to_ai"]
     await msg.answer(
         text,
         reply_markup=keyboard_for_reset(language)
     )
 
     await state.set_state(SetStates.waiting_for_yes_or_no)
+
+
+@router.message(Command("probability"))
+async def cmd_probability(msg: Message, state: FSMContext, db: DataBase):
+    logger.info(f"User {msg.from_user.id} enabled Probability mode")
+
+    await db.ensure_user(msg.from_user.id)
+
+    language = await db.get_language(msg.from_user.id)
+
+    text = TEXTS[language]["probability_mode_on"] + "\n" + TEXTS[language]["return_to_ai"]
+
+    await msg.answer(
+        text,
+        reply_markup=keyboard_for_probability(language)
+    )
+
+    await state.set_state(SetStates.waiting_for_probability)
+
+
 
 
 @router.message(Command("menu"))
@@ -148,25 +169,3 @@ async def cmd_menu(msg: Message, state: FSMContext, db: DataBase):
     await msg.answer(
         TEXTS[language]["menu"]
     )
-
-
-@router.message()
-async def probability(msg: Message, db: DataBase):
-    logger.info(f"User {msg.from_user.id} sent a message")
-
-    await db.ensure_user(msg.from_user.id)
-    language = await db.get_language(msg.from_user.id)
-
-    if msg.text:
-        await db.increment_count(msg.from_user.id)
-        _, max_value = await db.get_users_stats(msg.from_user.id)
-        num = random.randint(0, max_value)
-        await msg.answer(
-            TEXTS[language]["probability"].format(num=num),
-            reply_markup=keyboard_for_again(language)
-        )
-    else:
-        await msg.answer(
-            TEXTS[language]["text_only"],
-            reply_markup=keyboard_for_non_text_messages(language)
-        )
