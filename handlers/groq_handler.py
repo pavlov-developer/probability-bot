@@ -2,7 +2,8 @@ import os
 import logging
 from dotenv import load_dotenv
 
-from groq import AsyncGroq
+from groq import AsyncGroq, RateLimitError
+from openai import AsyncOpenAI
 from aiogram import Router
 from aiogram.types import Message
 
@@ -16,8 +17,24 @@ load_dotenv()
 
 router = Router()
 logger = logging.getLogger(__name__)
-client = AsyncGroq(api_key=os.getenv("GROQ_API_KEY"))
 
+groq_client = AsyncGroq(api_key=os.getenv("GROQ_API_KEY"))
+
+cloudflare_api_token = os.getenv("CLOUDFLARE_API_TOKEN")
+cloudflare_account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
+
+cloudflare_client = AsyncOpenAI(
+    api_key=cloudflare_api_token,
+    base_url=f"https://api.cloudflare.com/client/v4/accounts/{cloudflare_account_id}/ai/v1"
+)
+
+SYSTEM_PROMPT = (
+    "You are a friendly assistant.\n"
+    "Answer in the same language in which the question is written.\n"
+    "Be concise but complete. Aim for 100-300 words for simple questions, "
+    "up to 500 words for complex topics.\n"
+    "Use examples when helpful, but avoid unnecessary verbosity."
+)
 
 @router.message()
 async def ai(msg: Message, db: DataBase):
@@ -36,7 +53,7 @@ async def ai(msg: Message, db: DataBase):
         messages = [
             {
                 "role": "system",
-                "content": "You are a friendly assistant. Answer in the same language in which the question is written."
+                "content": SYSTEM_PROMPT
             },
             {
                 "role": "user",
@@ -45,25 +62,41 @@ async def ai(msg: Message, db: DataBase):
         ]
 
         try:
-            response = await client.chat.completions.create(
+            response = await groq_client.chat.completions.create(
                 model="openai/gpt-oss-120b",
                 messages=messages,
                 temperature=0.6,
-                max_tokens=1000
+                max_tokens=1500
             )
 
             ai_text = response.choices[0].message.content
 
             await sent_message.edit_text(ai_text)
 
+        except RateLimitError:
+            logger.warning(
+                "Groq rate limit, switching to Cloudflare"
+            )
+            response = await cloudflare_client.chat.completions.create(
+                model="@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+                messages=messages,
+                temperature=0.6,
+                max_tokens=1500
+            )
+
+            ai_text = response.choices[0].message.content
+            await sent_message.edit_text(ai_text)
+
         except Exception as e:
             logger.error(
-                f"Groq API error: {type(e).__name__}: {e}",
+                f"AI API error: {type(e).__name__}: {e}",
                 exc_info=True
             )
             await sent_message.edit_text(
                 TEXTS[language]["ai_error"]
             )
+            return
+        
     else:
         await msg.answer(
             TEXTS[language]["text_only"],

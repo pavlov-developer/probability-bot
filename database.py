@@ -23,14 +23,14 @@ class DataBase:
                 user_id INTEGER PRIMARY KEY,
                 count INTEGER DEFAULT 0,
                 max_value INTEGER DEFAULT 100,
-                language TEXT DEFAULT 'ru'
+                language TEXT DEFAULT 'en'
             )
         """)
         await self.db.commit()
 
         try:
             await self.db.execute(
-                "ALTER TABLE users ADD COLUMN language TEXT DEFAULT 'ru'"
+                "ALTER TABLE users ADD COLUMN language TEXT DEFAULT 'en'"
             )
             await self.db.commit()
         except aiosqlite.OperationalError:
@@ -82,7 +82,7 @@ class DataBase:
             row = await cursor.fetchone()
             if row and row[0]:
                 return row[0]
-            return "ru"
+            return "en"
 
     async def get_users_stats(self, user_id: int) -> tuple[int, int]:
         async with self.db.execute(
