@@ -86,6 +86,9 @@ TEXTS = {
         "ai_thinking": (
             "Думаю..."
         ),
+        "ai_limit": (
+            "Дневной лимит запросов исчерпан. Приходи завтра!"
+        ),
     },
     "en": {
         "start": (
@@ -173,6 +176,9 @@ TEXTS = {
         ),
         "ai_thinking": (
             "Thinking..."
-        )
+        ),
+        "ai_limit": (
+            "Daily limit is reached. Come back tomorrow!"
+        ),
     }
 }

@@ -2,8 +2,8 @@ import os
 import logging
 from dotenv import load_dotenv
 
-from groq import AsyncGroq, RateLimitError
-from openai import AsyncOpenAI
+from groq import RateLimitError as GroqRateLimitError, AsyncGroq
+from openai import RateLimitError as CloudflareRateLimitError, AsyncOpenAI
 from aiogram import Router
 from aiogram.types import Message
 
@@ -66,26 +66,49 @@ async def ai(msg: Message, db: DataBase):
                 model="openai/gpt-oss-120b",
                 messages=messages,
                 temperature=0.6,
-                max_tokens=1500
+                max_tokens=1700
             )
 
             ai_text = response.choices[0].message.content
 
             await sent_message.edit_text(ai_text)
 
-        except RateLimitError:
+        except GroqRateLimitError:
             logger.warning(
                 "Groq rate limit, switching to Cloudflare"
             )
-            response = await cloudflare_client.chat.completions.create(
-                model="@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-                messages=messages,
-                temperature=0.6,
-                max_tokens=1500
-            )
 
-            ai_text = response.choices[0].message.content
-            await sent_message.edit_text(ai_text)
+            try:
+                response = await cloudflare_client.chat.completions.create(
+                    model="@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+                    messages=messages,
+                    temperature=0.6,
+                    max_tokens=1350
+                )
+
+                ai_text = response.choices[0].message.content
+                await sent_message.edit_text(ai_text)
+
+            except CloudflareRateLimitError:
+                logger.warning(
+                    "All providers failed!"
+                )
+                await sent_message.edit_text(
+                    TEXTS[language]["ai_limit"]
+                )
+
+                return
+
+            except Exception as e:
+                logger.error(
+                    f"Cloudflare API error: {type(e).__name__}: {e}",
+                    exc_info=True
+                )
+                await sent_message.edit_text(
+                    TEXTS[language]["ai_error"],
+                )
+
+                return
 
         except Exception as e:
             logger.error(
@@ -95,6 +118,7 @@ async def ai(msg: Message, db: DataBase):
             await sent_message.edit_text(
                 TEXTS[language]["ai_error"]
             )
+            
             return
         
     else:
