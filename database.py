@@ -32,7 +32,7 @@ class DataBase:
         await self.db.execute("""
             CREATE TABLE IF NOT EXISTS chat_history(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER PRIMARY KEY,
+                user_id INTEGER NOT NULL,
                 chat_id INTEGER DEFAULT 1,
                 role TEXT NOT NULL,
                 content TEXT NOT NULL,
