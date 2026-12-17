@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 from aiogram import Bot, Dispatcher
 
 from database import DataBase
-from handlers import callbacks, commands, modes, groq_handler
+from handlers import callbacks, commands, modes, ai
 from handlers.middleware import ErrorLoggingMiddleware
 
 load_dotenv()
