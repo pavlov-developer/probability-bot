@@ -23,8 +23,21 @@ class DataBase:
                 user_id INTEGER PRIMARY KEY,
                 count INTEGER DEFAULT 0,
                 max_value INTEGER DEFAULT 100,
-                language TEXT DEFAULT 'en'
+                language TEXT DEFAULT 'en',
+                active_chat_id INTEGER DEFAULT 1
             )
+        """)
+        await self.db.commit()
+
+        await self.db.execute("""
+            CREATE TABLE IF NOT EXISTS chat history(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER PRIMARY KEY,
+                chat_id INTEGER DEFAULT 1,
+                role TEXT NOT NULL,
+                content TEXT NOT NULL,
+                timestamp DATETIME CURRENT_TIMESTAMP,
+                active_chat_id INTEGER DEFAULT 1
         """)
         await self.db.commit()
 
@@ -34,6 +47,14 @@ class DataBase:
             )
             await self.db.commit()
         except aiosqlite.OperationalError:
+            pass
+
+        try:
+            await self.db.execute(
+                "ALTER TABLE users ADD COLUMN active_chat_id INTEGER DEFAULT 1"
+            )
+            await self.db.commit()
+        except aiosqilte.OperationalError:
             pass
 
     async def ensure_user(self, user_id: int) -> bool:
@@ -73,6 +94,20 @@ class DataBase:
             (max_value, user_id)
         )
         await self.db.commit()
+
+    async def set_active_chat(self, user_id: int, chat_id: int):
+        await self.db.execute(
+            "UPDATE users SET active_chat_id = ? WHERE user_id = ? AND chat_id = ?",
+            (chat_id, user_id)
+        )
+        await self.db.commit()
+
+    async def add_msg_db_ai(self, user_id: int, chat_id: int, role: str, content: str):
+        await self.db.execute(
+            "INSERT INTO chat_history (user_id, chat_id, role, content) VALUES (?, ?, ?, ?)",
+            (user_id, chat_id, role, content)
+        )
+        await self.db.execute()
     
     async def get_language(self, user_id: int) -> str:
         async with self.db.execute(
@@ -83,6 +118,29 @@ class DataBase:
             if row and row[0]:
                 return row[0]
             return "en"
+
+    async def get_history(self, user_id: int, chat_id: int, limit: int = 10):
+        async with self.db.execute(
+            "SELECT role, content FROM chat_history WHERE user_id = ? AND chat_id = ? ORDER BY timestamp DESC LIMIT ?",
+            (user_id, chat_id, limit)
+        ) as cursor:
+            rows = await cursor.fetchall()
+            return [{"role": [0], "content": [1]} for row in reversed(rows)]
+
+    async def clear_chat(self, user_id: int, chat_id: int):
+        await self.db.execute(
+            "DELETE FROM chat_history WHERE user_id = ? AND chat_id = ?",
+            (user_id, chat_id)
+        )
+        await self.db.commit()
+
+    async def get_user_chats(self, user_id):
+        async with self.db.execute(
+            "SELECT DISTINCT chat_id FROM chat_history WHERE user_id = ?",
+            (user_id,)
+        ) as cursor:
+            rows = await cursor.fetchall()
+            return[row[0] for row in rows]
 
     async def get_users_stats(self, user_id: int) -> tuple[int, int]:
         async with self.db.execute(

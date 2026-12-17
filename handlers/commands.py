@@ -18,7 +18,8 @@ from handlers.keyboards import (
     keyboard_for_reset,
     keyboard_for_again,
     keyboard_for_non_text_messages,
-    keyboard_for_probability
+    keyboard_for_probability,
+    chat_selection_keyboard
 )
 from states import SetStates
 
@@ -168,4 +169,16 @@ async def cmd_menu(msg: Message, state: FSMContext, db: DataBase):
 
     await msg.answer(
         TEXTS[language]["menu"]
+    )
+
+
+@router.message(Command("ai_chats"))
+async def show_chats(msg: Message, db: DataBase):
+    await db.ensure_user(msg.from_user.id)
+
+    language = await db.get_language(msg.from_user.id)
+
+    await msg.answer(
+        TEXTS[language]["chats_menu"],
+        reply_markup=chat_selection_keyboard(language)
     )

@@ -89,7 +89,13 @@ TEXTS = {
         "ai_limit": (
             "Дневной лимит запросов исчерпан. Приходи завтра!"
         ),
-    },
+        "chats_menu": (
+            "Выберите чат для общения."
+        ),
+        "chat_switched": (
+            "Переключился на чат {chat_id}!"
+        ),
+    },   
     "en": {
         "start": (
             "Hello, {name}! I am a Probability bot.\n"
@@ -179,6 +185,12 @@ TEXTS = {
         ),
         "ai_limit": (
             "Daily limit is reached. Come back tomorrow!"
+        ),
+        "chats_menu": (
+            "Select a chat to talk."
+        ),
+        "chat_switched": (
+            "Switched to chat {chat_id}!"
         ),
     }
 }

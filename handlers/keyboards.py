@@ -56,3 +56,18 @@ def keyboard_for_probability(language: str):
     builder.button(text=TEXTS[language]["btn_reset"], callback_data="reset_mode")
     builder.adjust(2)
     return builder.as_markup()
+
+
+def chat_selection_keyboard(language: str):
+    builder = InlineKeyboardBuilder()
+
+    chat_word = "Чат" if language == "ru" else "Chat"
+
+    for chat_num in range(1, 6):
+        builder.button(
+            text=f"{chat_word} {chat_num}",
+            callback_data=f"chat_id_{chat_num}"
+        )
+
+    builder.adjust(1)
+    return builder.as_markup()

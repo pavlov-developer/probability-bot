@@ -44,17 +44,22 @@ async def ai(msg: Message, db: DataBase):
 
     language = await db.get_language(msg.from_user.id)
 
+    active_chat = await db.set_active_chat(msg.from_user.id)
+
     if msg.text:
         await db.increment_count(msg.from_user.id)
 
         thinking_text = TEXTS[language]["ai_thinking"]
         sent_message = await msg.answer(thinking_text)
 
+        history = await db.get_history(msg.from_user.id, active_chat, limit=10)
+
         messages = [
             {
                 "role": "system",
                 "content": SYSTEM_PROMPT
             },
+            *history,
             {
                 "role": "user",
                 "content": msg.text
@@ -73,6 +78,9 @@ async def ai(msg: Message, db: DataBase):
 
             await sent_message.edit_text(ai_text)
 
+            await db.add_msg_db_ai(msg.from_user.id, active_chat, "user", msg.text)
+            await db.add_msg_db_ai(msg.from_user.id, active_chat, "assistant", ai_text)
+
         except GroqRateLimitError:
             logger.warning(
                 "Groq rate limit, switching to Cloudflare"
@@ -88,6 +96,9 @@ async def ai(msg: Message, db: DataBase):
 
                 ai_text = response.choices[0].message.content
                 await sent_message.edit_text(ai_text)
+
+                await db.add_msg_db_ai(msg.from_user.id, active_chat, "user", msg.text)
+                await db.add_msg_db_ai(msg.from_user.id, active_chat, "assistant", ai_text)
 
             except CloudflareRateLimitError:
                 logger.warning(
