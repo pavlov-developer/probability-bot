@@ -57,7 +57,7 @@ async def main():
 
         dp.include_router(commands.router)
         dp.include_router(modes.router)
-        dp.include_router(groq_handler.router)
+        dp.include_router(ai.router)
         dp.include_router(callbacks.router)
         logger.info("=== Routers connected ===")
 

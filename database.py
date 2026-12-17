@@ -55,7 +55,7 @@ class DataBase:
                 "ALTER TABLE users ADD COLUMN active_chat_id INTEGER DEFAULT 1"
             )
             await self.db.commit()
-        except aiosqilte.OperationalError:
+        except aiosqlite.OperationalError:
             pass
 
     async def ensure_user(self, user_id: int) -> bool:
