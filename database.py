@@ -143,6 +143,16 @@ class DataBase:
             rows = await cursor.fetchall()
             return[row[0] for row in rows]
 
+    async def get_active_chat(self, user_id: int) -> int:
+        async with self.db.execute(
+            "SELECT active_chat_id FROM users WHERE user_id = ?",
+            (user_id,)
+        ) as cursor:
+            row = await cursor.fetchone()
+            if row and row[0]:
+                return row[0]
+                return 1
+
     async def get_users_stats(self, user_id: int) -> tuple[int, int]:
         async with self.db.execute(
             "SELECT count, max_value FROM users WHERE user_id = ?",

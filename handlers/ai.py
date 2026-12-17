@@ -44,7 +44,7 @@ async def ai(msg: Message, db: DataBase):
 
     language = await db.get_language(msg.from_user.id)
 
-    active_chat = await db.set_active_chat(msg.from_user.id)
+    active_chat = await db.get_active_chat(msg.from_user.id)
 
     if msg.text:
         await db.increment_count(msg.from_user.id)
