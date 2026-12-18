@@ -36,8 +36,7 @@ class DataBase:
                 chat_id INTEGER DEFAULT 1,
                 role TEXT NOT NULL,
                 content TEXT NOT NULL,
-                timestamp DATETIME CURRENT_TIMESTAMP,
-                active_chat_id INTEGER DEFAULT 1
+                timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
             )
         """)
         await self.db.commit()
