@@ -107,7 +107,7 @@ class DataBase:
             "INSERT INTO chat_history (user_id, chat_id, role, content) VALUES (?, ?, ?, ?)",
             (user_id, chat_id, role, content)
         )
-        await self.db.execute()
+        await self.db.commit()
     
     async def get_language(self, user_id: int) -> str:
         async with self.db.execute(
