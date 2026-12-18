@@ -125,7 +125,7 @@ class DataBase:
             (user_id, chat_id, limit)
         ) as cursor:
             rows = await cursor.fetchall()
-            return [{"role": [0], "content": [1]} for row in reversed(rows)]
+            return [{"role": row[0], "content": row[1]} for row in reversed(rows)]
 
     async def clear_chat(self, user_id: int, chat_id: int):
         await self.db.execute(
