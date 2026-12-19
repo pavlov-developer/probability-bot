@@ -117,7 +117,7 @@ async def menu(callback: CallbackQuery, state: FSMContext, db: DataBase):
     )
 
 
-@router.callback_query(F.data.startswitch("chat_"))
+@router.callback_query(F.data.startswith("chat_"))
 async def switch_chat(callback: CallbackQuery, db: DataBase):
     await callback.answer()
 
@@ -126,6 +126,8 @@ async def switch_chat(callback: CallbackQuery, db: DataBase):
 
     await db.ensure_user(user_id)
     language = await db.get_language(user_id)
+
+    await db.set_active_chat(user_id, chat_id)
 
     await callback.message.answer(
         TEXTS[language]["chat_switched"].format(chat_id=chat_id)
