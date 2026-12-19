@@ -30,6 +30,9 @@ cloudflare_client = AsyncOpenAI(
 
 SYSTEM_PROMPT = (
     "You are a friendly assistant.\n"
+    "Answer ONLY the the user's latest question.\n"
+    "Do not repeat or summarize previous answer.\n"
+    "If the user asks a new question, answer only that question.\n"
     "Answer in the same language in which the question is written.\n"
     "Be concise but complete. Aim for 100-300 words for simple questions, "
     "up to 500 words for complex topics.\n"
