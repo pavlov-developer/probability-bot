@@ -66,7 +66,7 @@ def chat_selection_keyboard(language: str):
     for chat_num in range(1, 6):
         builder.button(
             text=f"{chat_word} {chat_num}",
-            callback_data=f"chat_id_{chat_num}"
+            callback_data=f"chat_{chat_num}"
         )
 
     builder.adjust(1)
