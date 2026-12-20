@@ -97,7 +97,7 @@ class DataBase:
 
     async def set_active_chat(self, user_id: int, chat_id: int):
         await self.db.execute(
-            "UPDATE users SET active_chat_id = ? WHERE user_id = ? AND chat_id = ?",
+            "UPDATE users SET active_chat_id = ? WHERE user_id = ?",
             (chat_id, user_id)
         )
         await self.db.commit()
